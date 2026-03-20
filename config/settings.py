@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "corsheaders",
     # Local apps
     "apps.core",
+    "apps.contacts",
 ]
 
 MIDDLEWARE = [

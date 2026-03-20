@@ -27,5 +27,5 @@ def custom_exception_handler(exc, context):
             "code": 500,
             "details": "An unexpected server error occurred.",
         },
-        status=status.HTTP_INTERNAL_SERVER_ERROR,
+        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
     )

@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     # Local apps
     "apps.core",
     "apps.contacts",
+    "apps.orders",
 ]
 
 MIDDLEWARE = [

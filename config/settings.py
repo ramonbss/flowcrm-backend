@@ -121,3 +121,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = "static/"
+
+# REST Framework settings
+REST_FRAMEWORK = {
+    "EXCEPTION_HANDLER": "apps.core.exceptions.custom_exception_handler",
+}
+
+# CORS settings
+CORS_ALLOW_ALL_ORIGINS = True  # For development

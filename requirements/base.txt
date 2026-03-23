@@ -7,3 +7,4 @@ pandas
 celery
 redis
 gunicorn
+whitenoise

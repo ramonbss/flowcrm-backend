@@ -6,3 +6,4 @@ pytest-django
 pandas
 celery
 redis
+gunicorn

@@ -1,0 +1,58 @@
+# =============================================
+# docker-compose.yml — Backend repo
+# Spins up only the backend stack (db + redis + backend + celery).
+# Use this for backend development without needing the frontend.
+# Run with: docker compose up --build
+# =============================================
+
+services:
+
+  # --- PostgreSQL Database ---
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  # --- Redis (Celery Broker) ---
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 5
+
+  # --- Django Backend (API) ---
+  backend:
+    build:
+      context: .   # Dockerfile is at the root of this repo
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # --- Celery Worker ---
+  celery:
+    build:
+      context: .
+    command: celery -A config worker --loglevel=info
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

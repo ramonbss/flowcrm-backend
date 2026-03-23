@@ -1,0 +1,64 @@
+# ==================================================
+# .github/workflows/ci.yml  (backend repo)
+# CI: Run pytest on every push / pull request
+# ==================================================
+name: CI — Backend Tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test:
+    name: Run pytest
+    runs-on: ubuntu-latest
+
+    # Real Postgres DB alongside the job (not a mock)
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: flowcrm_test
+          POSTGRES_USER: flowcrm_user
+          POSTGRES_PASSWORD: flowcrm_pass
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # Cache pip packages — faster subsequent runs
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          # Path is now relative to the backend repo root (no backend/ prefix)
+          key: ${{ runner.os }}-pip-${{ hashFiles('requirements/base.txt') }}
+
+      - name: Install dependencies
+        run: pip install -r requirements/base.txt
+
+      - name: Run tests
+        env:
+          SECRET_KEY: ci-test-secret-key
+          DB_HOST: localhost
+          DB_PORT: 5432
+          POSTGRES_DB: flowcrm_test
+          POSTGRES_USER: flowcrm_user
+          POSTGRES_PASSWORD: flowcrm_pass
+          DEBUG: "True"
+          ALLOWED_HOSTS: "localhost"
+        run: pytest

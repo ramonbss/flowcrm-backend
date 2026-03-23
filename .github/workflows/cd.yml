@@ -1,0 +1,37 @@
+# ==================================================
+# .github/workflows/cd.yml  (backend repo)
+# CD: Build and push the backend Docker image to Docker Hub on merge to main
+# ==================================================
+name: CD — Build & Push Backend Image
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  build-and-push:
+    name: Build & Push Backend Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      # context is '.' — the Dockerfile is at the root of this repo
+      - name: Build & Push Backend Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/flowcrm-backend:latest
+          cache-from: type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/flowcrm-backend:cache
+          cache-to:   type=registry,ref=${{ secrets.DOCKERHUB_USERNAME }}/flowcrm-backend:cache,mode=max

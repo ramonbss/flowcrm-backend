@@ -28,6 +28,8 @@ services:
       retries: 5
 
   # --- Django Backend (API) ---
+  # Uses Dockerfile default CMD → /app/compose/start.sh
+  # Owns: collectstatic, migrate, gunicorn
   backend:
     build:
       context: . # Dockerfile is at the root of this repo
@@ -42,10 +44,12 @@ services:
         condition: service_healthy
 
   # --- Celery Worker ---
+  # Overrides CMD only — ENTRYPOINT (DB gate) still runs
+
   celery:
     build:
       context: .
-    command: celery -A config worker \ --loglevel=info \ --concurrency=4 \ --prefetch-multiplier=1 # (default =4 is fine for short, uniform tasks) prevents one worker from hoarding large tasks (e.g. sending 1000 emails)
+    command: /app/compose/celery/start.sh
     env_file:
       - .env
     depends_on:
@@ -53,6 +57,39 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  # --- Celery Beat (Periodic Task Scheduler) ---
+  # ⚠️ NEVER scale this above 1 replica — duplicate tasks will fire
+  # Depends on DB because DatabaseScheduler stores schedules in PostgreSQL
+  # Depends on backend to ensure migrations (including beat tables) have run
+  celery-beat:
+    build:
+      context: .
+    command: /app/compose/celery/beat.sh
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started # ensures migrate ran before beat reads schedule tables
+
+  # --- Flower (Celery Monitoring Dashboard) ---
+  # Connects to Redis directly — survives worker crashes on purpose
+  # Access at http://localhost:5555
+  flower:
+    build:
+      context: .
+    command: /app/compose/flower/start.sh
+    env_file:
+      - .env
+    ports:
+      - "5555:5555"
+    depends_on:
+      redis:
+        condition: service_healthy # only needs Redis, not DB or worker
 
 volumes:
   postgres_data:

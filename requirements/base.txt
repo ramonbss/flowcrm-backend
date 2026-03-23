@@ -8,3 +8,5 @@ celery
 redis
 gunicorn
 whitenoise
+django-celery-beat   # stores Beat schedules in PostgreSQL (needed by beat.sh)
+flower               # Celery web monitoring dashboard (needed by flower/start.sh)

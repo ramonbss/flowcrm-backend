@@ -29,12 +29,15 @@ COPY . .
 # Now we create a dedicated app user with no shell and no password
 # and transfer ownership of the /app directory to it.
 # This follows the Principle of Least Privilege (PoLP).
+# Create non-root user, take ownership, and make ALL scripts executable
+# Combined into one RUN layer to minimize image layers
 RUN addgroup --system django \
-    && adduser --system --ingroup django django
+    && adduser --system --ingroup django django \
+    # Give the app user ownership over the working directory
+    # so it can write migrations, staticfiles, logs, etc.
+    && chown -R django:django /app \
+    && find /app/compose -type f -name "*.sh" -exec chmod +x {} \;
 
-# Give the app user ownership over the working directory
-# so it can write migrations, staticfiles, logs, etc.
-RUN chown -R django:django /app
 
 # Make the entrypoint script executable
 RUN chmod +x entrypoint.sh
@@ -45,8 +48,8 @@ USER django
 # Expose the port Gunicorn will listen on
 EXPOSE 8000
 
-# Set the entrypoint (runs migrations first)
-ENTRYPOINT ["./entrypoint.sh"]
+# ENTRYPOINT = lean DB gate (always runs for every service)
+ENTRYPOINT ["/app/compose/entrypoint.sh"]
 
-# Default command: run Gunicorn production server
-CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2"]
+# CMD = default role: backend. Overridden per-service in docker-compose.yml
+CMD ["/app/compose/start.sh"]

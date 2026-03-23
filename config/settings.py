@@ -11,8 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # In Docker, this is injected via the .env file.
 # For local dev without Docker, you can set it in your shell or keep a local .env.
 SECRET_KEY = os.environ.get(
-    "SECRET_KEY",
-    "django-insecure-local-dev-key-change-in-production"
+    "SECRET_KEY", "django-insecure-local-dev-key-change-in-production"
 )
 
 DEBUG = os.environ.get("DEBUG", "True") == "True"
@@ -31,6 +30,7 @@ INSTALLED_APPS = [
     # Third-party
     "rest_framework",
     "corsheaders",
+    "django_celery_beat",  # creates the periodice_task tables via migrate
     # Local
     "apps.core",
     "apps.contacts",
@@ -94,7 +94,9 @@ else:
 
 # --- Password validation ---
 AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"
+    },
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
@@ -128,4 +130,3 @@ CELERY_ACCEPT_CONTENT = ["json"]
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
-

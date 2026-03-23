@@ -24,8 +24,23 @@ RUN pip install --no-cache-dir -r base.txt
 # Copy the rest of the Django source code
 COPY . .
 
+# --- Security: Create a non-root user ---
+# All installations above run as root (needed for pip, apt, etc.)
+# Now we create a dedicated app user with no shell and no password
+# and transfer ownership of the /app directory to it.
+# This follows the Principle of Least Privilege (PoLP).
+RUN addgroup --system django \
+    && adduser --system --ingroup django django
+
+# Give the app user ownership over the working directory
+# so it can write migrations, staticfiles, logs, etc.
+RUN chown -R django:django /app
+
 # Make the entrypoint script executable
 RUN chmod +x entrypoint.sh
+
+# Drop to non-root user — all subsequent RUN, CMD, ENTRYPOINT run as 'django'
+USER django
 
 # Expose the port Gunicorn will listen on
 EXPOSE 8000

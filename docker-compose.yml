@@ -15,7 +15,7 @@ services:
     env_file:
       - .env
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 5s
       retries: 10
 
@@ -23,14 +23,14 @@ services:
   redis:
     image: redis:7-alpine
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 5s
       retries: 5
 
   # --- Django Backend (API) ---
   backend:
     build:
-      context: .   # Dockerfile is at the root of this repo
+      context: . # Dockerfile is at the root of this repo
     env_file:
       - .env
     ports:
@@ -45,7 +45,7 @@ services:
   celery:
     build:
       context: .
-    command: celery -A config worker --loglevel=info
+    command: celery -A config worker \ --loglevel=info \ --concurrency=4 \ --prefetch-multiplier=1 # (default =4 is fine for short, uniform tasks) prevents one worker from hoarding large tasks (e.g. sending 1000 emails)
     env_file:
       - .env
     depends_on:

@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.contacts",
     "apps.orders",
+    "apps.reports",
 ]
 
 MIDDLEWARE = [

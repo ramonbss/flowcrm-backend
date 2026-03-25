@@ -4,7 +4,13 @@ from .serializers import OrderSerializer
 
 
 class OrderViewSet(viewsets.ModelViewSet):
-    # prefetch_related optimization to avoid N+1 querying when grabbing line items
-    queryset = Order.objects.all().prefetch_related("items").order_by("-created_at")
+    # select_related: Contact FK → SQL JOIN (avoids 1 extra query per order)
+    # prefetch_related: LineItem reverse FK → separate optimised query (avoids N+1)
+    queryset = (
+        Order.objects
+        .select_related("contact")
+        .prefetch_related("items")
+        .order_by("-created_at")
+    )
     serializer_class = OrderSerializer
     lookup_field = "public_id"

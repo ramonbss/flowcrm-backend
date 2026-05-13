@@ -26,9 +26,9 @@ COPY . .
 
 # --- Security: Create a non-root user ---
 # All installations above run as root (needed for pip, apt, etc.)
-# Now we create a dedicated app user with no shell and no password
+# It's needed to create a dedicated app user with no shell and no password
 # and transfer ownership of the /app directory to it.
-# This follows the Principle of Least Privilege (PoLP).
+# It follows the Principle of Least Privilege (PoLP).
 # Create non-root user, take ownership, and make ALL scripts executable
 # Combined into one RUN layer to minimize image layers
 RUN addgroup --system django \

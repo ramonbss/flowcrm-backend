@@ -1,7 +1,7 @@
 # FlowCRM — Learning Log
 
 ## Modular Requirements (`requirements/` folder)
-Instead of a single `requirements.txt` file at the root, we use a dedicated folder to separate dependencies by environment.
+Instead of a single `requirements.txt` file at the root,is better to use use a dedicated folder to separate dependencies by environment.
 
 *   **`base.txt`**: Core libraries needed for the app to function (Django, DRF, Database drivers).
 *   **`development.txt`**: Includes everything in `base.txt` via `-r base.txt` plus coding tools like `pytest` or `debug-toolbar`.

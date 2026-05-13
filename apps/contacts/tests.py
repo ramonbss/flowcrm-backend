@@ -54,7 +54,7 @@ class TestContactAPI:
         response = api_client.get(url)
 
         assert response.status_code == status.HTTP_200_OK
-        # Since we are using standard DRF response without pagination, it should be a list
+        # Since it's using the standard DRF response without pagination, it should be a list
         assert len(response.data) == 2
 
     def test_create_contact(self, api_client):
